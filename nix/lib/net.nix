@@ -10,22 +10,11 @@
     |> lib.groupBy (x: x)
     |> lib.filterAttrs (_: group: length group > 1)
     |> attrNames;
-
-  # Flatten `{ k = [ a b ]; }` into `{ "k[0]" = mkRow "k" 0 a; ... }`
-  indexItems = mkRow: getList: attrs: attrs
-    |> lib.mapAttrsToList (k: v: getList v 
-      |> lib.imap0 (i: item: lib.nameValuePair
-        "${k}[${toString i}]" (mkRow k i item)
-      ))
-    |> lib.concatLists |> lib.listToAttrs;
-
-  validEps = eps: eps
-    |> lib.attrValues
-    |> filter (e: e.status == "SUCCESS");
 in {
   inherit duplicates;
 
   # TODO: RFC 145 docstring
+  # Maps each core ID to its ordered list of inspected endpoints.
   endpoints = resolved: let
     # Maps a connector (name-value pair) to an attrSet of its request names. Each
     # request is mapped to `{ <connName> = true; }`, which is used later to eval-
@@ -37,62 +26,34 @@ in {
     ) resolved.connectors;
 
     # 
-    inspect = id: i: e: {
+    inspect = e: {
       inherit (e) raw conn pin;
 
       status = if e.conn == null              then "NULL"
         else if !(reqs ? ${e.conn})           then "NO CONN"
         else if !(reqs.${e.conn} ? ${e.pin})  then "NO PIN"
         else "SUCCESS";
-
-      owner = "cores.${id}";
-      core  = id;
-      index = i;
     };
-  in indexItems inspect (c: c.conns) resolved.cores;
+  in mapAttrs (_: c: map inspect c.conns) resolved.cores;
   
-  # TODO: RFC 145 docstring
-  cableCores = resolved: let
-    counts = resolved.cores
-      |> lib.attrValues
-      |> lib.groupBy (c: c.cable)
-      |> mapAttrs (_: length);
-  in mapAttrs (id: _: {
-    owner = "cores.${id}";
-    count = counts.${id} or 0;
-  }) resolved.cables;
-  
-  ############# Endpoints ###############
-  # TODO: RFC 145 docstring
-  coreEnds = resolved: eps: let
-    counts = validEps eps
-      |> lib.groupBy (e: e.core)
-      |> mapAttrs (_: length);
-  in mapAttrs (id: c: {
-    owner = "cores.${id}";
-    total = length c.conns;
-    attached = counts.${id} or 0;
-  }) resolved.cores;
-
   # TODO: RFC 145 docstring
   pins = resolved: eps: let
-    counts = validEps eps
-      |> lib.groupBy (e: "${e.conn}#${e.pin}")
-      |> mapAttrs (_: rows: rows
-        |> map (e: e.core)
-        |> lib.unique
-        |> length
-      );
+    pinSet = list: list
+      |> filter (e: e.status == "SUCCESS")
+      |> map (e: lib.nameValuePair "${e.conn}#${e.pin}" true)
+      |> builtins.listToAttrs;
 
-    toRow = conn: i: r: {
+    counts = eps
+      |> builtins.attrValues
+      |> map pinSet
+      |> builtins.zipAttrsWith (_: length);
+
+    toRow = conn: r: {
       inherit (r) name nc;
       inherit conn;
      
       supply = if r.name == null then 0
         else counts."${conn}#${r.name}" or 0;
-      owner = "connectors.${conn}";
-      index = i;
     };
-  in indexItems toRow (c: c.pins) resolved.connectors;
-
+  in mapAttrs (conn: c: map (toRow conn) c.pins) resolved.connectors;
 }

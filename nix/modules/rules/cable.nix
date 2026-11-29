@@ -3,7 +3,7 @@
   ...
 }: { config.asserts = [
   (rule.mkAssert "cable-empty" "warning" "validate" {
-    select = rule.all "cableCores";
-    check  = c: rule.failIf (c.count == 0) "cable has no cores declared";
+    select = rule.all "cables";
+    check  = c: rule.failIf (c.cores == []) "cable has no cores declared";
   })
 ]; }

@@ -8,17 +8,17 @@
   inherit (builtins) length;
 
   conns = rule.all "connectors";
-  pins  = rule.all "pins";
+  pins  = data: data |> conns |> rule.into "pins" |> rule.each;
 in { config.asserts = [
   ############ Resolve ############
   (mkAssert "conn-name-collision" "error" "resolve" {
     select = conns;
-    check  = c: failIf (builtins.length c.connPaths > 1)
+    check  = c: failIf (length c.connPaths > 1)
       "connector name '${c.connName}' is declared more than once: ${lib.concatStringsSep ", " c.connPaths}";
   })
   (mkAssert "conn-pin-overflow" "error" "resolve" {
     select = conns;
-    check  = c: let n = builtins.length c.pins; in failIf (n > c.pinCount)
+    check  = c: let n = length c.pins; in failIf (n > c.pinCount)
       "${toString n} pins declared on a ${toString c.pinCount}-pin connector";
   })
   (mkAssert "conn-pin-duplicate" "error" "resolve" {
@@ -35,7 +35,7 @@ in { config.asserts = [
   ############ Validate ############
   (mkAssert "conn-pin-unspecified" "warning" "validate" {
     select = conns;
-    check  = c: let n = c.pinCount - builtins.length c.pins; in
+    check  = c: let n = c.pinCount - length c.pins; in
       failIf (n > 0) "${toString n} pin(s) neither requested nor marked N/C";
   })
   (mkAssert "pin-unsatisfied" "warning" "validate" {

@@ -7,7 +7,7 @@
   inherit (rule) mkAssert failIf require;
 
   cores     = rule.all "cores";
-  endpoints = rule.all "endpoints";
+  endpoints = data: data |> cores |> rule.into "endpoints" |> rule.each;
   count     = c: builtins.length c.conns;
 in { config.asserts = [
   ############ Resolve ############

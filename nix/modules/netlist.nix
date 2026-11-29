@@ -5,17 +5,30 @@
   ...
 }: let
   inherit (lib) mkOption types;
+  inherit (builtins) mapAttrs;
 in {
   options.netlist = mkOption { type = types.attrs; readOnly = true; };
 
   config.netlist = let
     res = config.resolved;
     endpoints = net.endpoints res;
+    pins = net.pins res endpoints;
+    coresByCable = res.cores
+      |> builtins.attrValues
+      |> lib.groupBy (c: c.cable);
   in {
-    inherit endpoints;
-    coreEnds   = net.coreEnds   res endpoints;
-    pins       = net.pins       res endpoints;
-    cableCores = net.cableCores res;
+    connectors = mapAttrs (name: c: c // {
+      pins = pins.${name} or [];
+    }) res.connectors;
+    
+    cables = mapAttrs (id: cb: cb // {
+      cores = coresByCable.${id} or []
+        |> lib.sort (a: b: a.index < b.index);
+    }) res.cables;
+    
+    cores = mapAttrs (id: c: c // {
+      endpoints = endpoints.${id} or [];
+    }) res.cores;
   };
 
   config.phases.resolve  = config.resolved // config.netlist;

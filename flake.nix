@@ -2,30 +2,35 @@
   description = "ArachNix: Declarative automotive wire harnessing tool";
 
   outputs = { self, nixpkgs, ... }@inputs: let
-    forSystems = nixpkgs.lib.genAttrs [
-      "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"
-    ];
+    pkgsFor = system: nixpkgs.legacyPackages.${system}.extend self.overlays.default;
+   
+    forSystems = fn: nixpkgs.lib.genAttrs [
+      "x86_64-linux"
+    ] (s: fn (pkgsFor s));
   in {
     lib = import ./nix { lib = nixpkgs.lib; };
 
+    overlays.default = final: _prev: {
+      arachnix       = final.callPackage ./cli {};
+      arachnix-tools = final.callPackage ./tools {};
+    };
+
+    packages = forSystems (pkgs: {
+      inherit (pkgs) arachnix arachnix-tools;
+      default = pkgs.arachnix;
+    });
+
     # TODO: Introduce packages as necessary.
-    devShells = forSystems (system: let
-      pkgs = nixpkgs.legacyPackages.${system};
-      
-      cli = pkgs.writeShellApplication {
-        name = "arachnix";
-        runtimeInputs = [ pkgs.nix pkgs.jq pkgs.git ];
-        text = builtins.readFile ./cli/arachnix.sh;
-      };
-    in {
-      default = pkgs.mkShell {
-        packages = [ cli pkgs.jq ];
-        shellHook = ''
-          export ARACHNIX_ROOT="$PWD"
-          echo "arachnix: eval | check (arachnix help)"
-        '';
-      };
-    }); 
+    devShells = forSystems (pkgs: let
+      pytest = pkgs.python3.withPackages (ps: [ ps.pytest ]);
+    in { default = pkgs.mkShell {
+      packages = [ pkgs.arachnix pkgs.wireviz pkgs.jq pytest ];
+      shellHook = ''
+        export ARACHNIX_ROOT="$PWD"
+        export PYTHONPATH="$PWD/tools/src''${PYTHONPATH:+:$PYTHONPATH}"
+        echo "arachnix: eval | check | viz (arachnix help)"
+      '';
+    }; }); 
   };
 
   inputs = {

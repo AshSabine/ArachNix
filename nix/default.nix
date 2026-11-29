@@ -19,7 +19,9 @@ in {
       |> lib.concatLists;
   in {
     inherit results;
-    inherit (cfg) stats resolved netlist output;
+    inherit (cfg) output stats;
+    #debug = { inherit (cfg) resolved netlist; };
+
     ok = !(lib.any (r: r.severity == "error" && !r.ignored) results);
   };
 }

@@ -27,6 +27,7 @@ if [ "$#" -lt 1 ]; then
   usage; exit 2
 fi
 
+debug=0
 harness="$1"; shift
 out=""
 
@@ -34,6 +35,7 @@ out=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -o|--output) out="$2"; shift 2 ;;
+    -d|--debug)  debug=1; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -42,8 +44,18 @@ done
 build_json() {
 	local tgt
 	tgt="$(realpath "$1")";
-	nix eval --json --impure --extra-experimental-features "$features" --expr \
-		"(builtins.getFlake \"path:$root\").lib.evalHarness [ (/. + \"$tgt\") ]"
+
+	local -a args = (
+		--json --impure
+		--extra-experimental-features "$features"
+		--expr "(builtins.getFlake \"path:$root\").lib.evalHarness [ (/. + \"$tgt\") ]"
+	)
+
+	if [ "$debug" -eq 0 ] then
+		args+=(--apply 'x: builtins.removeAttrs x [ "debug" ]')
+	fi
+
+	nix eval "${args[@]}"
 }
 
 cmd_eval() {

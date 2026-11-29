@@ -26,7 +26,7 @@
     else if invalid col then [ placeholder ]
     else map (t: t.hex) col.tokens;
 
-  ############ Pin Validation ###########
+  ######### Connector Validation ########
   pinsByConn = config.netlist.pins
     |> builtins.attrValues
     |> lib.groupBy (p: p.conn);
@@ -37,16 +37,22 @@
     else "unsatisfied";
 
   ########## Cable Validation ############
-  allConns = builtins.attrNames config.resolved.connectors;
   coresByCable = config.resolved.cores
     |> builtins.attrValues
     |> lib.groupBy (c: c.cable);
+
+  allConns = builtins.attrNames config.resolved.connectors;
+
+  ########### Core Validation ############
+  endsByCore = config.netlist.endpoints
+    |> builtins.attrValues
+    |> lib.groupBy (e: e.core);
 in {
   options.output = mkOption { type = types.attrs; readOnly = true; };
 
   config.output = {
     conns = mapAttrs (name: c: {
-      inherit (c) connName groups connType pinCount;
+      inherit (c) connName connType pinCount groups;
 
       pins = pinsByConn.${name} or []
         |> lib.sort (a: b: a.index < b.index)
@@ -55,7 +61,7 @@ in {
           state = pinState p;
         });
 
-      issues = issuesOf "connectors.${name}";
+      #issues = issuesOf "connectors.${name}";
     }) config.resolved.connectors;
     
     cables = mapAttrs (id: cb: let
@@ -63,8 +69,6 @@ in {
         |> lib.sort (a: b: a.index < b.index);
       coreIds = map (x: x.id) cores;
     in {
-      inherit id;
-
       conns = cores 
         |> lib.concatMap (x: x.conns)
         |> lib.catAttrs "conn"
@@ -73,26 +77,29 @@ in {
       cores = map (x: x.id) cores;
       coreCount = builtins.length cores;
 
-      issues = issuesOf "cables.${id}";
-      dangling = lib.any (i:
-        config.output.cores.${i}.dangling
-      ) coreIds;
-      empty = (cores == []);
+      #issues = issuesOf "cables.${id}";
+      #dangling = lib.any (i:
+      #  config.output.cores.${i}.dangling
+      #) coreIds;
+      #empty = (cores == []);
     }) config.resolved.cables;
 
     cores = mapAttrs (id: c: let
-      end = config.netlist.coreEnds.${id};
+      eps = endsByCore.${id} or []
+        |> lib.sort (a: b: a.index < b.index);
     in {
-      inherit id;
       inherit (c) cable root;
     
-      conns = map (e: e.raw) c.conns;
-    
+      endpoints = map (e: {
+        inherit (e) conn pin status;
+      }) eps;
+
       color = hexCodes c.color;
       colorFallback = invalid c.color;
 
-      issues = issuesOf "cores.${id}";
-      dangling = end.total < 2 || end.attached < end.total;
+      #issues = issuesOf "cores.${id}";
+      dangling = builtins.length eps < 2
+        || lib.any (e: e.status != "SUCCESS") eps;
     }) config.resolved.cores;
 
     # Recursively fetch the already-evaluated bool

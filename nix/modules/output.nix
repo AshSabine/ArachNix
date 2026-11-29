@@ -38,7 +38,7 @@ in {
   options.output = mkOption { type = types.attrs; readOnly = true; };
 
   config.output = {
-    conns = mapAttrs (name: c: {
+    connectors = mapAttrs (name: c: {
       inherit (c) connName connType bom pinCount groups;
 
       pins = map (p: {
@@ -69,7 +69,6 @@ in {
       color = hexCodes c.color;
       colorFallback = invalid c.color;
 
-      issues = issuesOf "cores.${id}";
       dangling = length c.endpoints < 2
         || lib.any (e: e.status != "SUCCESS") c.endpoints;
     }) config.netlist.cores;

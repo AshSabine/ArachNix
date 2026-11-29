@@ -1,39 +1,31 @@
 # imports
+from __future__ import annotations
+
 import argparse
-
 import sys
-import shutil
-import subprocess
 
-import json
-import yaml
+from collections.abc import Sequence
+from pathlib import Path
 
-def main(argv):
-    # Argument parsing
-    parse = argparse.ArgumentParser(prog="arachnix-viz")
-    sub   = parse.add_subparsers(dest="cmd", required=True)
-    build = sub.add_parser("build", help="convert ArachNix JSON to WireViz YAML")
+from arachnix import ir, viz
 
-    build.add_argument("eval", help="JSON input from `arachnix eval`")
-    build.add_argument("-o", "--output", required=True, help-"Output WireViz YAML path")
-    build.add_argument("-r", "--render", action="store_true", help="Run WireViz executable on generated YAML")
+def load_harness(path: str) -> ir.Harness:
+    if path == "-": return ir.load(sys.stdin)
 
-    args = parse.parse_args(argv)
+    with Path(path).open(encoding="utf-8") as f:
+        return ir.load(f)
 
-    # File handling
-    with open(args.eval, "r") as f:
-        eval_json = json.load(f)
-    #eval_yaml = TODO
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="arachnix-tools")
+    sub = parser.add_subparsers(dest="cmd", required=True)
 
-    with open(args.output. "w") as f:
-        # TODO write yaml
+    viz.register(sub)
+    return parser
 
-    # Render handling
-    if not args.render: return 0
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    harness = load_harness(args.eval)
+    return args.func(harness, args)
 
-    exe = shutil.which("wireviz")
-    if exe is None:
-        #print() TODO
-        return 0
-    
-    return subprocess.run([exe, args.output]).returncode
+if __name__ == "__main__": raise SystemExit(main())

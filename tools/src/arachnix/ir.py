@@ -320,8 +320,9 @@ class Harness:
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Self:
         out = data["output"]
-        # Accepts either `connectors` or legacy `conns` during schema migration
-        raw_conns = out["connectors"] if "connectors" in out else out["conns"]
+        raw_conns = out.get("connectors") or {}
+        raw_cables = out.get("cables") or {}
+        raw_cores = out.get("cores") or {}
 
         return cls(
             ok=bool(data["ok"]),
@@ -329,10 +330,10 @@ class Harness:
                 cid: Connector.from_dict(cid, c) for cid, c in raw_conns.items()
             },
             cables={
-                cid: Cable.from_dict(cid, cb) for cid, cb in out["cables"].items()
+                cid: Cable.from_dict(cid, cb) for cid, cb in raw_cables.items()
             },
             cores={
-                cid: Core.from_dict(cid, c) for cid, c in out["cores"].items()
+                cid: Core.from_dict(cid, c) for cid, c in raw_cores.items()
             },
             results=tuple(Diagnostic.from_dict(r) for r in data.get("results", ())),
             stats=Stats.from_dict(data["stats"]),

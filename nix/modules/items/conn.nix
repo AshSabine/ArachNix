@@ -8,7 +8,7 @@
 
   ############ Declaration ###############
   connDeclaration = types.submodule { options = {
-    bom      = mkOption { type = spec.bom.type; default = {}; };
+    bom      = spec.bom.option;
     props    = mkOption { type = types.attrsOf types.anything; default = {}; };
     connType = mkOption { type = types.nullOr types.str; default = null; }; # male/andro/female etc.
 
@@ -25,7 +25,7 @@
     groups    = mkOption { type = types.listOf types.str; };
     
     # Reflected properties
-    bom       = mkOption { type = spec.bom.type; default = {}; };
+    bom       = spec.bom.option;
     props     = mkOption { type = types.attrsOf types.anything; default = {}; };
     connType  = mkOption { type = types.nullOr types.str; default = null; }; # male/andro/female etc.
 

@@ -8,14 +8,14 @@
 
   ############ Declaration ###############
   cableDeclaration = types.submodule { options = {
-    bom   = mkOption { type = spec.bom.type; default = {}; };
+    bom   = spec.bom.option;
     props = mkOption { type = types.attrsOf types.anything; default = {}; };
   }; };
 
   ############ Resolution ################
   cableResolution = types.submodule { options = {
     id    = mkOption { type = types.str; };
-    bom   = mkOption { type = spec.bom.type; };
+    bom   = spec.bom.option;
     props = mkOption { type = types.attrsOf types.anything; };
   }; };
 in {

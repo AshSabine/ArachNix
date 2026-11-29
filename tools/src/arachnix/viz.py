@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 import json
+import html
 
 from arachnix import ir
 
@@ -26,11 +27,17 @@ def _bom_fields(bom: ir.Bom | None) -> dict[str, Any]:
         fields["mpn"] = bom.sku
     return fields
 
+def _wv_text(text: str) -> str:
+    return html.escape(text, quote=False)
 
 def _diag_notes(diags: tuple[ir.Diagnostic, ...]) -> str | None:
     if not diags:
         return None
-    return "\n".join(f"[{d.severity.upper()}] {d.msg}" for d in diags)
+    return "\n".join(f"[{d.severity.upper()}] {_wv_text(d.msg)}" for d in diags)
+
+def _wv_id(raw: str) -> str:
+    return raw.lstrip(":").replace(".", "_").replace(":", "_")
+
 
 def build_wireviz_spec(harness: ir.Harness) -> dict[str, Any]:
     """Lower an ArachNix Harness IR into a WireViz document dict."""
@@ -41,7 +48,7 @@ def build_wireviz_spec(harness: ir.Harness) -> dict[str, Any]:
 
     # 1. Connectors
     for conn in harness.connectors.values():
-        labels = ["NC" if p.nc else (p.name or "") for p in conn.pins]
+        labels = ["NC" if p.nc else _wv_text(p.name or "") for p in conn.pins]
         labels.extend([""] * max(0, conn.pin_count - len(labels)))
         entry: dict[str, Any] = {
             "pincount": conn.pin_count,
@@ -50,9 +57,9 @@ def build_wireviz_spec(harness: ir.Harness) -> dict[str, Any]:
         }
 
         if conn.conn_type:
-            entry["type"] = conn.conn_type
+            entry["type"] = _wv_text(conn.conn_type)
         elif conn.bom and conn.bom.desc:
-            entry["type"] = conn.bom.desc
+            entry["type"] = _wv_text(conn.bom.desc)
 
         notes = _diag_notes(harness.diagnostics_for(f"connectors.{conn.id}"))
         if notes:
@@ -77,7 +84,7 @@ def build_wireviz_spec(harness: ir.Harness) -> dict[str, Any]:
             cables[cable_id] = entry
 
         cables[cable_id]["colors"].append(_wire_color(core))
-        cables[cable_id]["wirelabels"].append(core.label)
+        cables[cable_id]["wirelabels"].append(_wv_text(core.label))
         return len(cables[cable_id]["colors"])
 
     def pin_selector(ep: ir.Endpoint) -> dict[str, list[int]]:
@@ -120,10 +127,11 @@ def build_wireviz_spec(harness: ir.Harness) -> dict[str, Any]:
             # 3+ endpoints: trunk into a synthetic splice node, then bundle out to branches
             splice = core.as_splice()
             assert splice is not None
-            splice_id = f"S:{core.id}"
+            splice_id = f"splice_{_wv_id(core.id)}"
             connectors[splice_id] = {
-                "style": "simple",
-                "type": f"Splice ({core.label})",
+                "pincount": 1,
+                "pinlabels": [_wv_text(core.label)],
+                "type": f"Splice ({_wv_text(core.label)})",
                 "show_name": False,
             }
 
@@ -134,7 +142,7 @@ def build_wireviz_spec(harness: ir.Harness) -> dict[str, Any]:
                 splice_id,
             ])
 
-            branch_cable = f"{core.id}.split"
+            branch_cable = f"{_wv_id(core.id)}_split"
             for branch_ep in splice.branches:
                 b_idx = add_wire(branch_cable, core, bundle=True)
                 connections.append([

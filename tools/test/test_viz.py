@@ -12,7 +12,7 @@ def test_viz_spec_builds() -> None:
     spec = viz.build_wireviz_spec(harness)
     assert "ecu" in spec["connectors"]
     assert "canBus" in spec["cables"]
-    assert "S:power.v12" in spec["connectors"]
+    assert any(k.startswith("splice") and "power" in k for k in spec["connectors"])
 
 def test_load_simple_eval() -> None:
     with FIXTURE.open() as f:

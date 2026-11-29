@@ -4,6 +4,7 @@ usage: arachnix <command> <harness.nix> [options]
 
 eval	<harness.nix>	[-o out.json]
 check	<harness.nix>	
+viz	<harness.nix>	[-o out/]
 
 `harness.nix` is the top-level Nix module associated with a given harness.
 USAGE
@@ -80,8 +81,21 @@ cmd_check() {
   jq -e '.ok' >/dev/null <<< "$json"
 }
 
+cmd_viz() {
+	local outdir="."
+	if [ -n "$out" ]; then
+		outdir="$out"
+	fi
+
+	local json
+	json="$(build_json "$harness")"
+
+	arachnix-tools viz - -o "$outdir" <<< "$json"
+}
+
 case "$cmd" in
   eval)  cmd_eval ;;
   check) cmd_check ;;
+  viz) cmd_viz ;;
   *)     echo "unknown command: $cmd" >&2; usage; exit 2 ;;
 esac

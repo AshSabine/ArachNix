@@ -20,7 +20,7 @@ in {
   in {
     inherit results;
     inherit (cfg) output stats;
-    #debug = { inherit (cfg) resolved netlist; };
+    debug = { inherit (cfg) resolved netlist; };
 
     ok = !(lib.any (r: r.severity == "error" && !r.ignored) results);
   };

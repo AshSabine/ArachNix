@@ -45,17 +45,17 @@ build_json() {
 	local tgt
 	tgt="$(realpath "$1")";
 
-	local -a args = (
+	local -a nixargs=(
 		--json --impure
 		--extra-experimental-features "$features"
 		--expr "(builtins.getFlake \"path:$root\").lib.evalHarness [ (/. + \"$tgt\") ]"
 	)
 
-	if [ "$debug" -eq 0 ] then
-		args+=(--apply 'x: builtins.removeAttrs x [ "debug" ]')
+	if [ "$debug" -eq 0 ]; then
+		nixargs+=(--apply 'x: builtins.removeAttrs x [ "debug" ]')
 	fi
 
-	nix eval "${args[@]}"
+	nix eval "${nixargs[@]}"
 }
 
 cmd_eval() {

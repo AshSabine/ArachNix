@@ -7,7 +7,8 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from arachnix import ir, viz
+from arachnix import ir
+from arachnix.viz import viz
 
 def load_harness(path: str) -> ir.Harness:
     if path == "-": return ir.load(sys.stdin)

@@ -1,1 +1,348 @@
-{"ok":false,"output":{"cables":{"canBus":{"bom":{"desc":"Twisted CAN pair","mfr":null,"sku":null},"conns":["dash","ecu"],"coreCount":2,"cores":["canBus.0","canBus.1"]},"power":{"bom":null,"conns":["dash","ecu","sensor"],"coreCount":4,"cores":["power.gnd","power.spare","power.v12","power.jumper"]}},"connectors":{"dash":{"bom":null,"connName":"dash","connType":null,"groups":["cockpit"],"pinCount":5,"pins":[{"name":"CAN_H","nc":false,"state":"satisfied","supply":1},{"name":"CAN_L","nc":false,"state":"satisfied","supply":1},{"name":"12V","nc":false,"state":"satisfied","supply":1},{"name":null,"nc":true,"state":"nc","supply":0}]},"ecu":{"bom":{"desc":"Deutsch DT 4-pin","mfr":null,"sku":null},"connName":"ecu","connType":"female","groups":["powertrain"],"pinCount":4,"pins":[{"name":"CAN_H","nc":false,"state":"satisfied","supply":1},{"name":"CAN_L","nc":false,"state":"satisfied","supply":1},{"name":"12V","nc":false,"state":"satisfied","supply":1},{"name":null,"nc":true,"state":"nc","supply":0}]},"sensor":{"bom":null,"connName":"sensor","connType":null,"groups":["chassis"],"pinCount":3,"pins":[{"name":"12V","nc":false,"state":"satisfied","supply":1},{"name":"GND","nc":false,"state":"satisfied","supply":1},{"name":"SIG","nc":false,"state":"satisfied","supply":1}]}},"cores":{"canBus.0":{"cable":"canBus","color":["#FFFFFF","#2E9E48"],"colorFallback":false,"dangling":false,"endpoints":[{"conn":"ecu","pin":"CAN_H","status":"SUCCESS"},{"conn":"dash","pin":"CAN_H","status":"SUCCESS"}],"root":null},"canBus.1":{"cable":"canBus","color":["#2E9E48"],"colorFallback":false,"dangling":false,"endpoints":[{"conn":"ecu","pin":"CAN_L","status":"SUCCESS"},{"conn":"dash","pin":"CAN_L","status":"SUCCESS"}],"root":null},"power.gnd":{"cable":"power","color":["#000000"],"colorFallback":false,"dangling":true,"endpoints":[{"conn":"ecu","pin":"GND","status":"NO PIN"},{"conn":"sensor","pin":"GND","status":"SUCCESS"}],"root":null},"power.jumper":{"cable":"power","color":["#9E9E9E"],"colorFallback":false,"dangling":true,"endpoints":[{"conn":"jBox","pin":"A","status":"NO CONN"},{"conn":"jBox","pin":"B","status":"NO CONN"},{"conn":"jBox","pin":"C","status":"NO CONN"}],"root":null},"power.spare":{"cable":"power","color":["#FFD60A"],"colorFallback":false,"dangling":true,"endpoints":[{"conn":"sensor","pin":"SIG","status":"SUCCESS"}],"root":null},"power.v12":{"cable":"power","color":["#D62828"],"colorFallback":false,"dangling":false,"endpoints":[{"conn":"ecu","pin":"12V","status":"SUCCESS"},{"conn":"dash","pin":"12V","status":"SUCCESS"},{"conn":"sensor","pin":"12V","status":"SUCCESS"}],"root":{"conn":"ecu","pin":"12V","raw":"ecu#12V"}}},"dangling":["power.gnd","power.jumper","power.spare"]},"results":[{"id":"endpoint-unknown-conn","ignored":false,"msg":"unknown connector 'jBox'","path":"cores.power.jumper.endpoints[0]","severity":"error","stage":"resolve"},{"id":"endpoint-unknown-conn","ignored":false,"msg":"unknown connector 'jBox'","path":"cores.power.jumper.endpoints[1]","severity":"error","stage":"resolve"},{"id":"endpoint-unknown-conn","ignored":false,"msg":"unknown connector 'jBox'","path":"cores.power.jumper.endpoints[2]","severity":"error","stage":"resolve"},{"id":"endpoint-unknown-pin","ignored":false,"msg":"pin 'GND' is not declared on connector 'ecu'","path":"cores.power.gnd.endpoints[0]","severity":"error","stage":"resolve"},{"id":"conn-pin-unspecified","ignored":false,"msg":"1 pin(s) neither requested nor marked N/C","path":"connectors.dash","severity":"warning","stage":"validate"},{"id":"core-dangling","ignored":true,"msg":"dangling core: 1 endpoint(s) (needs at least 2)","path":"cores.power.spare","severity":"warning","stage":"validate"},{"id":"core-splice","ignored":false,"msg":"core joins 3 pins (a splice) but no root is declared","path":"cores.power.jumper","severity":"warning","stage":"validate"}],"stats":{"checked":134,"failed":6}}
+{
+  "ok": false,
+  "output": {
+    "cables": {
+      "canBus": {
+        "bom": {
+          "desc": "Twisted CAN pair",
+          "mfr": null,
+          "sku": null
+        },
+        "conns": [
+          "dash",
+          "ecu"
+        ],
+        "coreCount": 2,
+        "cores": [
+          "canBus.0",
+          "canBus.1"
+        ]
+      },
+      "power": {
+        "bom": null,
+        "conns": [
+          "dash",
+          "ecu",
+          "sensor"
+        ],
+        "coreCount": 4,
+        "cores": [
+          "power.gnd",
+          "power.spare",
+          "power.v12",
+          "power.jumper"
+        ]
+      }
+    },
+    "connectors": {
+      "dash": {
+        "bom": null,
+        "connName": "dash",
+        "connType": null,
+        "groups": [
+          "cockpit"
+        ],
+        "pinCount": 5,
+        "pins": [
+          {
+            "name": "CAN_H",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": "CAN_L",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": "12V",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": null,
+            "nc": true,
+            "state": "nc",
+            "supply": 0
+          }
+        ]
+      },
+      "ecu": {
+        "bom": {
+          "desc": "Deutsch DT 4-pin",
+          "mfr": null,
+          "sku": null
+        },
+        "connName": "ecu",
+        "connType": "female",
+        "groups": [
+          "powertrain"
+        ],
+        "pinCount": 4,
+        "pins": [
+          {
+            "name": "CAN_H",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": "CAN_L",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": "12V",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": null,
+            "nc": true,
+            "state": "nc",
+            "supply": 0
+          }
+        ]
+      },
+      "sensor": {
+        "bom": null,
+        "connName": "sensor",
+        "connType": null,
+        "groups": [
+          "chassis"
+        ],
+        "pinCount": 3,
+        "pins": [
+          {
+            "name": "12V",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": "GND",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          },
+          {
+            "name": "SIG",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
+          }
+        ]
+      }
+    },
+    "cores": {
+      "canBus.0": {
+        "cable": "canBus",
+        "color": [
+          "#FFFFFF",
+          "#2E9E48"
+        ],
+        "colorFallback": false,
+        "dangling": false,
+        "endpoints": [
+          {
+            "conn": "ecu",
+            "pin": "CAN_H",
+            "status": "SUCCESS"
+          },
+          {
+            "conn": "dash",
+            "pin": "CAN_H",
+            "status": "SUCCESS"
+          }
+        ],
+        "root": null
+      },
+      "canBus.1": {
+        "cable": "canBus",
+        "color": [
+          "#2E9E48"
+        ],
+        "colorFallback": false,
+        "dangling": false,
+        "endpoints": [
+          {
+            "conn": "ecu",
+            "pin": "CAN_L",
+            "status": "SUCCESS"
+          },
+          {
+            "conn": "dash",
+            "pin": "CAN_L",
+            "status": "SUCCESS"
+          }
+        ],
+        "root": null
+      },
+      "power.gnd": {
+        "cable": "power",
+        "color": [
+          "#000000"
+        ],
+        "colorFallback": false,
+        "dangling": true,
+        "endpoints": [
+          {
+            "conn": "ecu",
+            "pin": "GND",
+            "status": "NO PIN"
+          },
+          {
+            "conn": "sensor",
+            "pin": "GND",
+            "status": "SUCCESS"
+          }
+        ],
+        "root": null
+      },
+      "power.jumper": {
+        "cable": "power",
+        "color": [
+          "#9E9E9E"
+        ],
+        "colorFallback": false,
+        "dangling": true,
+        "endpoints": [
+          {
+            "conn": "jBox",
+            "pin": "A",
+            "status": "NO CONN"
+          },
+          {
+            "conn": "jBox",
+            "pin": "B",
+            "status": "NO CONN"
+          },
+          {
+            "conn": "jBox",
+            "pin": "C",
+            "status": "NO CONN"
+          }
+        ],
+        "root": null
+      },
+      "power.spare": {
+        "cable": "power",
+        "color": [
+          "#FFD60A"
+        ],
+        "colorFallback": false,
+        "dangling": true,
+        "endpoints": [
+          {
+            "conn": "sensor",
+            "pin": "SIG",
+            "status": "SUCCESS"
+          }
+        ],
+        "root": null
+      },
+      "power.v12": {
+        "cable": "power",
+        "color": [
+          "#D62828"
+        ],
+        "colorFallback": false,
+        "dangling": false,
+        "endpoints": [
+          {
+            "conn": "ecu",
+            "pin": "12V",
+            "status": "SUCCESS"
+          },
+          {
+            "conn": "dash",
+            "pin": "12V",
+            "status": "SUCCESS"
+          },
+          {
+            "conn": "sensor",
+            "pin": "12V",
+            "status": "SUCCESS"
+          }
+        ],
+        "root": {
+          "conn": "ecu",
+          "pin": "12V",
+          "raw": "ecu#12V"
+        }
+      }
+    },
+    "dangling": [
+      "power.gnd",
+      "power.jumper",
+      "power.spare"
+    ]
+  },
+  "results": [
+    {
+      "id": "endpoint-unknown-conn",
+      "ignored": false,
+      "msg": "unknown connector 'jBox'",
+      "path": "cores.power.jumper.endpoints[0]",
+      "severity": "error",
+      "stage": "resolve"
+    },
+    {
+      "id": "endpoint-unknown-conn",
+      "ignored": false,
+      "msg": "unknown connector 'jBox'",
+      "path": "cores.power.jumper.endpoints[1]",
+      "severity": "error",
+      "stage": "resolve"
+    },
+    {
+      "id": "endpoint-unknown-conn",
+      "ignored": false,
+      "msg": "unknown connector 'jBox'",
+      "path": "cores.power.jumper.endpoints[2]",
+      "severity": "error",
+      "stage": "resolve"
+    },
+    {
+      "id": "endpoint-unknown-pin",
+      "ignored": false,
+      "msg": "pin 'GND' is not declared on connector 'ecu'",
+      "path": "cores.power.gnd.endpoints[0]",
+      "severity": "error",
+      "stage": "resolve"
+    },
+    {
+      "id": "conn-pin-unspecified",
+      "ignored": false,
+      "msg": "1 pin(s) neither requested nor marked N/C",
+      "path": "connectors.dash",
+      "severity": "warning",
+      "stage": "validate"
+    },
+    {
+      "id": "core-dangling",
+      "ignored": true,
+      "msg": "dangling core: 1 endpoint(s) (needs at least 2)",
+      "path": "cores.power.spare",
+      "severity": "warning",
+      "stage": "validate"
+    },
+    {
+      "id": "core-splice",
+      "ignored": false,
+      "msg": "core joins 3 pins (a splice) but no root is declared",
+      "path": "cores.power.jumper",
+      "severity": "warning",
+      "stage": "validate"
+    }
+  ],
+  "stats": {
+    "checked": 134,
+    "failed": 6
+  }
+}

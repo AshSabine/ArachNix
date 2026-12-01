@@ -4,7 +4,7 @@ Nix-native automotive harness design tool.
 # Installation
 ## Windows (via WSL)
 This guide assumes the following:
-* WSL2 with Ubuntu. Run
+* WSL2 with Ubuntu. Run `wsl --install` in PowerShell (as administrator) if you don't have it yet.
 * WSL installation has `systemd` enabled. Nix runs as a background service, requiring a service manager. For the configuration steps, see Microsoft's [systemd guide](https://learn.microsoft.com/en-us/windows/wsl/systemd).
   Add `systemd=true` under `[boot]` in `/etc/wsl.conf`, then run `wsl --shutdown` from PowerShell and reopen Ubuntu.
   Check it with `ps -p 1 -o comm=`, which should print `systemd`.

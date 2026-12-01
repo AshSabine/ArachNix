@@ -106,12 +106,18 @@ cmd_check() {
 }
 
 cmd_viz() {
-	local outdir="."
-	if [ -n "$out" ]; then
-		outdir="$out"
-	fi
+  require_json
 
-	arachnix-tools viz "$json_file" -o "$outdir"
+  local outdir="."
+  if [ -z "$out" ]; then
+    outdir="${nix_file%.nix}"
+    [ -n "$outdir" ] || outdir="harness"
+  else
+    outdir="$out"
+  fi
+
+  [ -f "$json_file" ] || { echo "ERROR: missing evaluated JSON '$json_file'" >&2; exit 2; }
+  arachnix-tools viz "$json_file" -o "$outdir"
 }
 
 case "$cmd" in

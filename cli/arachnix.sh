@@ -33,6 +33,8 @@ fi
 debug=0
 out=""
 
+harness="$1"; shift
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -d|--debug)  debug=1; shift ;;
@@ -48,7 +50,6 @@ json_file=""
 json_tmp=""
 trap '[ -z "$json_tmp" ] || rm -f "$json_tmp"' EXIT
 
-harness="$1"; shift
 [ -f "$harness" ] || { echo "ERROR: no such file '$harness'" >&2; exit 2; }
 case "$harness" in
   *.nix)  nix_file="$harness" ;;
@@ -89,7 +90,6 @@ cmd_eval() {
     cp -- "$json_file" "$out"
     echo "wrote $out" >&2
   else
-    build_json "$harness"
     cat -- "$json_file"
   fi
 }

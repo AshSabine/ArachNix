@@ -9,14 +9,17 @@ without rendering anything. Only `render` touches the outside world.
 from __future__ import annotations
 
 import argparse
+
+import sys
+import shutil
+import subprocess
+import tempfile
+
 import html
 import json
 import math
 import re
-import shutil
-import subprocess
-import sys
-import tempfile
+
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NamedTuple

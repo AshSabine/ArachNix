@@ -17,18 +17,20 @@ from typing import Any, TextIO
 class Harness:
     def __init__(self, data: dict[str, Any]) -> None:
         out = data["output"]
-        self.ok: bool = data["ok"]
+
         self.connectors: dict[str, Any] = out.get("connectors") or {}
         self.cables: dict[str, Any] = out.get("cables") or {}
         self.cores: dict[str, Any] = out.get("cores") or {}
+
         self.results: list[dict[str, Any]] = data.get("results", [])
+        self.ok: bool = data["ok"]
 
         # (connector, pin name) -> 1-based cavity number; the first match wins.
         self.pin_no: dict[tuple[str, str], int] = {}
         for cid, conn in self.connectors.items():
             for n, pin in enumerate(conn.get("pins", []), start=1):
-                if pin["name"] is not None:
-                    self.pin_no.setdefault((cid, pin["name"]), n)
+                if pin["name"] is None: continue
+                self.pin_no.setdefault((cid, pin["name"]), n)
 
     def diagnostics(self, path: str, *, include_ignored: bool = False) -> list[dict[str, Any]]:
         """Results at or beneath an IR path, e.g. "cores.power.gnd" (boundary-safe)."""

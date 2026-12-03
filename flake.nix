@@ -31,6 +31,24 @@
         echo "arachnix: eval | check | viz (arachnix help)"
       '';
     }; }); 
+
+    templates = {
+      default = {
+        path = ./templates/default;
+        description = "Starter ArachNix project.";
+        welcomeText = ''
+          Run `git init && git add -A` then `nix develop .` and `arachnix check harness.nix`;
+        '';
+      };
+      ritfsae = {
+        path = ./templates/ritfsae;
+        description = "Starter ArachNix project with template lambdas for RIT FSAE.";
+        welcomeText = ''
+          Run `git init && git add -A` then `nix develop .` and `arachnix check harness.nix`;
+        '';
+      };
+    };
+
   };
 
   inputs = {

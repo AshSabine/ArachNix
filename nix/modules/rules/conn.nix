@@ -13,8 +13,8 @@ in { config.asserts = [
   ############ Resolve ############
   (mkAssert "conn-name-collision" "error" "resolve" {
     select = conns;
-    check  = c: failIf (length c.connPaths > 1)
-      "connector name '${c.connName}' is declared more than once: ${lib.concatStringsSep ", " c.connPaths}";
+    check  = c: failIf (length c.paths > 1)
+      "connector name '${c.name}' is declared more than once: ${lib.concatStringsSep ", " c.paths}";
   })
   (mkAssert "conn-pin-overflow" "error" "resolve" {
     select = conns;

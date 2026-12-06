@@ -39,7 +39,7 @@ in {
 
   config.output = {
     connectors = mapAttrs (name: c: {
-      inherit (c) connName connType bom pinCount groups;
+      inherit (c) name connType bom pinCount groups;
 
       pins = map (p: {
         inherit (p) name nc supply;
@@ -57,6 +57,9 @@ in {
 
       cores = map (x: x.id) cb.cores;
       coreCount = length cb.cores;
+
+      #segments = {};
+      #length = {};
     }) config.netlist.cables;
 
     cores = mapAttrs (id: c: {

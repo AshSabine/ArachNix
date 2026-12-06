@@ -20,8 +20,8 @@
   ############ Resolution ################
   connResolution = types.submodule { options = {
     # Exists for enforced disambiguation during validation step
-    connName  = mkOption { type = types.str; };
-    connPaths = mkOption { type = types.listOf types.str; };
+    name  = mkOption { type = types.str; };
+    paths = mkOption { type = types.listOf types.str; };
     groups    = mkOption { type = types.listOf types.str; };
     
     # Reflected properties
@@ -34,8 +34,8 @@
   }; };
   
   # Resolution helper.
-  resolveConn = connName: leaves: let
-    connPaths = leaves |> map (l:
+  resolveConn = name: leaves: let
+    paths = leaves |> map (l:
       lib.concatStringsSep "."
       (l.groups ++ [ l.name ])
     );
@@ -43,7 +43,7 @@
     first = lib.head leaves;
     pins = first.value.pins;
   in {
-    inherit connName connPaths pins;
+    inherit name paths pins;
     inherit (first) groups;
     inherit (first.value) bom props connType pinCount;
   };

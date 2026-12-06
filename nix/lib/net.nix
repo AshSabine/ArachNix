@@ -17,7 +17,7 @@ in {
   # Maps each core ID to its ordered list of inspected endpoints.
   endpoints = resolved: let
     # Maps a connector (name-value pair) to an attrSet of its request names. Each
-    # request is mapped to `{ <connName> = true; }`, which is used later to eval-
+    # request is mapped to `{ <name> = true; }`, which is used later to eval-
     # uate pin request satisfaction by checking attrSet membership.
     reqs = mapAttrs (_: c: c.pins
       |> lib.filter (r: r.name != null)

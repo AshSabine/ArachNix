@@ -9,4 +9,5 @@
 in {
   inherit readJSON;
   iec60757 = readJSON "iec-60757";
+  dimensions = readJSON "dimensions";
 }

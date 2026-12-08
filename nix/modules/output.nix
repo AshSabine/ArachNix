@@ -39,7 +39,7 @@ in {
 
   config.output = {
     connectors = mapAttrs (name: c: {
-      inherit (c) name connType bom pinCount groups;
+      inherit (c) name mateType bom pinCount groups;
 
       pins = map (p: {
         inherit (p) name nc supply;

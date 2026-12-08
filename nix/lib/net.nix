@@ -7,12 +7,13 @@
   
   # Helpers
   duplicates = xs: xs
-    |> lib.groupBy (x: x)
+    |> lib.groupBy builtins.toString #TODO: check this works
     |> lib.filterAttrs (_: group: length group > 1)
     |> attrNames;
 in {
   inherit duplicates;
 
+  ########### Core Properties ###########
   # TODO: RFC 145 docstring
   # Maps each core ID to its ordered list of inspected endpoints.
   endpoints = resolved: let

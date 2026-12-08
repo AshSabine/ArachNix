@@ -10,11 +10,10 @@
   connDeclaration = types.submodule { options = {
     bom      = spec.bom.option;
     props    = mkOption { type = types.attrsOf types.anything; default = {}; };
-    connType = mkOption { type = types.nullOr types.str; default = null; }; # male/andro/female etc.
+    mateType = spec.conn.mateType;
 
     pinCount = mkOption { type = types.int; }; # maximum pins for this connector
     pins = mkOption { type = types.listOf spec.conn.request; default = []; };
-
   }; };
 
   ############ Resolution ################
@@ -27,7 +26,7 @@
     # Reflected properties
     bom       = spec.bom.option;
     props     = mkOption { type = types.attrsOf types.anything; default = {}; };
-    connType  = mkOption { type = types.nullOr types.str; default = null; }; # male/andro/female etc.
+    mateType  = spec.conn.mateType;
 
     pinCount  = mkOption { type = types.int; }; # maximum pin count
     pins  = mkOption { type = types.listOf spec.conn.request; };
@@ -45,7 +44,7 @@
   in {
     inherit name paths pins;
     inherit (first) groups;
-    inherit (first.value) bom props connType pinCount;
+    inherit (first.value) bom props mateType pinCount;
   };
 in {
   ############ Declaration ###############

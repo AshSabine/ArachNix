@@ -6,7 +6,15 @@ in rec {
   ############## Shortcuts ##############
   # Simple shortcut for a N/C pin
   nc = { nc = true; };
-  
+
+  ########### Mating Helpers ############
+  /** TODO: apply RFC 145
+    Shorthand for creating
+    * `a` connector (inheriting aArgs and common)
+    * `b` connector (inheriting bArgs and common)
+    * `mate` object
+  */
+
   ############# Pin Helpers #############
   /** TODO: apply RFC 145
     Mixed list shorthand for describing a connector's pins.

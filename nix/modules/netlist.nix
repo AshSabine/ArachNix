@@ -5,7 +5,7 @@
   ...
 }: let
   inherit (lib) mkOption types;
-  inherit (builtins) mapAttrs;
+  inherit (builtins) attrValues mapAttrs;
 in {
   options.netlist = mkOption { type = types.attrs; readOnly = true; };
 
@@ -14,12 +14,23 @@ in {
     endpoints = net.endpoints res;
     pins = net.pins res endpoints;
     mates = net.mates res;
+
     coresByCable = res.cores
-      |> builtins.attrValues
+      |> attrValues
       |> lib.groupBy (c: c.cable);
+
+    matesByConn = res.mates
+      |> attrValues
+      |> lib.concatMap (m: if m.a == m.b then 
+        [{ conn = m.a; id = m.id; peer = m.b; }]
+      else [
+        { conn = m.a; id = m.id; peer = m.b; }
+        { conn = m.b; id = m.id; peer = m.a; }
+      ]) |> lib.groupBy (x: x.conn);
   in {
     connectors = mapAttrs (name: c: c // {
       pins = pins.${name} or [];
+      mates = map (x: { inherit (x) id peer; }) (matesByConn.${name} or []);
     }) res.connectors;
     
     cables = mapAttrs (id: cb: cb // {

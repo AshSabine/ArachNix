@@ -9,7 +9,7 @@
 
   dt4 = { pins ? [] }: {
     pinCount = 4;
-    connType = "female";
+    mateType = "female";
     bom.desc = "Deutsch DT 4-pin";
     inherit pins;
   };

@@ -26,7 +26,7 @@
   ############ Resolution ################
   pinResolution = types.submodule { options = {
     name = mkOption { type = types.nullOr types.str; };
-    num  = mkOption { type = types.nullOr types.int; };
+    num  = mkOption { type = types.int; };
     nc   = mkOption { type = types.bool; default = false; };
   }; };
   
@@ -58,7 +58,7 @@
     
     first = lib.head leaves;
     pins = lib.imap1 (i: r: r // {
-      num = if r.num != null 
+      num = if r.num != null then r.num else i;
     }) first.value.pins;
   in {
     inherit (first.value) bom props mateType pinCount;
@@ -71,7 +71,7 @@
       |> listToAttrs;
 
     byNum = pins
-      |> map (r: nameValuePair (builtins.toString r.name) r.num)
+      |> map (r: nameValuePair (builtins.toString r.num) r)
       |> listToAttrs;
   };
 in {

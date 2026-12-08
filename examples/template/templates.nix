@@ -10,7 +10,7 @@ in rec {
 
   rj45 = { pins ? [] }: {
     pinCount = 8;
-    connType = "female";
+    mateType = "female";
     bom.desc = "RJ45 jack";
     inherit pins;
   };

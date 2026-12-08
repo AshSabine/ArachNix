@@ -1,5 +1,6 @@
 {
   lib,
+  spec,
   ...
 }: let
   inherit (lib) mkOption types;
@@ -55,16 +56,16 @@ in {
     inspect = m: let 
       a = conns.${m.a} or null;
       b = conns.${m.b} or null;
-      valid = a != null && b != null && a != b;
+      valid = a != null && b != null && m.a != m.b;
 
       base = if a == null then { status = "NO CONN A"; parity = null; }
         else if b == null then { status = "NO CONN B"; parity = null; }
         else if m.a == m.b then { status = "SELF MATE"; parity = a.mateType; }
         else spec.mate.matchParity a.mateType b.mateType;
-    in {
+    in base // {
       pinCountA = if a == null then null else a.pinCount;
       pinCountB = if b == null then null else b.pinCount;
-      cavities  = if valid then spec.mate.cavities a b m else null;
+      slots     = if valid then spec.mate.slots     a b m else null;
       overrides = if valid then spec.mate.overrides a b m else null;
     };
   in mapAttrs (_: inspect) resolved.mates;

@@ -43,6 +43,6 @@ in {
 
   ########## Connector Mating ###########
   mateType = mkOption { type = types.nullOr (types.enum [ 
-    "male" "female" "androgynous" "none"
+    "male" "female" "herm" "none"
   ]); default = null; };
 }

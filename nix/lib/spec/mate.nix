@@ -17,12 +17,12 @@ in {
       { status = "UNMATABLE"; parity = a; } 
     else if a == null || b == null then 
       { status = "UNSPECIFIED"; parity = null; }
-    else if parities.${a} == b then
+    else if (parities.${a} or null) == b then
       { status = "SUCCESS"; parity = a; }
     else { status = "MISMATCH"; parity = a; };
 
   # Naturality square check; pass over A's numities.
-  cavities = a: b: m: expand a.pinCount m.num2num 
+  slots = a: b: m: expand a.pinCount m.num2num 
     |> lib.imap1 (numA: numB: let
       slotA = a.byNum.${toString numA} or {};
       slotB = b.byNum.${toString numB} or {};
@@ -31,14 +31,14 @@ in {
       expectedB = if pinA == null then null
         else (m.pin2pin.${pinA} or pinA);
     in {
-      inherit numA numB pinA match;
-      validCav = numB >= 1 && numB <= b.pinCount;
+      inherit numA numB pinA expectedB;
+      validNum = numB >= 1 && numB <= b.pinCount;
       
       ncA  = slotA.nc or false;
       ncB  = slotB.nc or false;
 
       pinB = slotB.name or null;
-      expectedCavB = if expectedB == null then null
+      expectedNumB = if expectedB == null then null
         else (b.byPin.${expectedB} or null);
     });
 
@@ -58,7 +58,7 @@ in {
   ############### Options ################
   # Ideally, none of these are seen by the end user - pain to write manually.
   # Exists mostly to resolve logical vs mechanical placement mismatches. Pin
-  # (logical) mapping overrides numity (mech.) mismatches (throws error).
+  # (logical) mapping overrides position (mech.) mismatches (throws error).
   pin2pin = mkOption {
     type = types.attrsOf types.str;
     default = {}; # Null entry indicates exact name:name mapping.
@@ -67,6 +67,6 @@ in {
   num2num = mkOption { 
     # Partial mates (like 12VHPWR) shouldn't happen, null spots -> don't care
     type = types.nullOr (types.listOf types.int); # Could be `nullOr int`
-    default = null; # Default indicates 1:1 numity enumeration.
+    default = null; # Default indicates 1:1 position enumeration.
   };
 }

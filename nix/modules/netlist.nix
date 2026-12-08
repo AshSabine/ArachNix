@@ -13,6 +13,7 @@ in {
     res = config.resolved;
     endpoints = net.endpoints res;
     pins = net.pins res endpoints;
+    mates = net.mates res;
     coresByCable = res.cores
       |> builtins.attrValues
       |> lib.groupBy (c: c.cable);
@@ -29,6 +30,8 @@ in {
     cores = mapAttrs (id: c: c // {
       endpoints = endpoints.${id} or [];
     }) res.cores;
+
+    mates = mapAttrs (id: m: m // mates.${id}) res.mates;
   };
 
   config.phases.resolve  = config.resolved // config.netlist;

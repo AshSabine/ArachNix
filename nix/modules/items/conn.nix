@@ -57,11 +57,22 @@
     );
     
     first = lib.head leaves;
-    pins = first.value.pins;
+    pins = lib.imap1 (i: r: r // {
+      num = if r.num != null 
+    }) first.value.pins;
   in {
-    inherit name paths pins;
-    inherit (first) groups;
     inherit (first.value) bom props mateType pinCount;
+    inherit (first) groups;
+    inherit name paths pins;
+
+    byPin = pins
+      |> builtins.filter (r: r.name != null)
+      |> map (r: nameValuePair r.name r.num)
+      |> listToAttrs;
+
+    byNum = pins
+      |> map (r: nameValuePair (builtins.toString r.name) r.num)
+      |> listToAttrs;
   };
 in {
   ############ Declaration ###############

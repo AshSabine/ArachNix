@@ -41,13 +41,6 @@
 in {
   inherit mkTree isLeaf denest index;
 
-  ########## Connector Pinout ###########
-  request = types.submodule { options = {
-    name  = mkOption { type = types.nullOr types.str; default = null; };
-    num   = mkOption { type = types.nullOr types.int; default = null; };
-    nc    = mkOption { type = types.bool; default = false; };
-  }; };
-
   ########## Connector Mating ###########
   mateType = mkOption { type = types.nullOr (types.enum [ 
     "male" "female" "androgynous" "none"

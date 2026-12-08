@@ -4,19 +4,32 @@
   config,
   ...
 }: let
-  inherit (lib) mkOption types;
+  inherit (lib) mkOption nameValuePair types;
+  inherit (builtins) listToAttrs;
 
   ############ Declaration ###############
+  pinDeclaration = types.submodule { options = {
+    name  = mkOption { type = types.nullOr types.str; default = null; };
+    num   = mkOption { type = types.nullOr types.int; default = null; };
+    nc    = mkOption { type = types.bool; default = false; };
+  }; };
+
   connDeclaration = types.submodule { options = {
     bom      = spec.bom.option;
     props    = mkOption { type = types.attrsOf types.anything; default = {}; };
     mateType = spec.conn.mateType;
 
     pinCount = mkOption { type = types.int; }; # maximum pins for this connector
-    pins = mkOption { type = types.listOf spec.conn.request; default = []; };
+    pins = mkOption { type = types.listOf pinDeclaration; default = []; };
   }; };
 
   ############ Resolution ################
+  pinResolution = types.submodule { options = {
+    name = mkOption { type = types.nullOr types.str; };
+    num  = mkOption { type = types.nullOr types.int; };
+    nc   = mkOption { type = types.bool; default = false; };
+  }; };
+  
   connResolution = types.submodule { options = {
     # Exists for enforced disambiguation during validation step
     name  = mkOption { type = types.str; };
@@ -29,7 +42,11 @@
     mateType  = spec.conn.mateType;
 
     pinCount  = mkOption { type = types.int; }; # maximum pin count
-    pins  = mkOption { type = types.listOf spec.conn.request; };
+    pins  = mkOption { type = types.listOf pinResolution; };
+
+    # Lookups: pin <-> cavity number
+    byPin = mkOption { type = types.attrsOf types.int; };
+    byNum = mkOption { type = types.attrsOf pinResolution; };
   }; };
   
   # Resolution helper.

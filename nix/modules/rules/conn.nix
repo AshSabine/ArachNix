@@ -33,18 +33,18 @@ in { config.asserts = [
     check  = c: let n = length c.pins; in failIf (n > c.pinCount)
       "${toString n} pins declared on a ${toString c.pinCount}-pin connector";
   })
-  (mkAssert "conn-num-oob" "error" "resolve" {
+  (mkAssert "conn-cav-oob" "error" "resolve" {
     select = conns;
     check = c: let
       oob = c.pins
-        |> filter (p: p.num < 1 || p.num > c.pinCount)
-        |> map (p: toString p.num);
-    in failIf (oob != []) "pin number(s) out of range [1, ${toString c.pinCount}]: ${concatStringsSep ", " oob}";
+        |> filter (p: p.cav < 1 || p.cav > c.pinCount)
+        |> map (p: toString p.cav);
+    in failIf (oob != []) "cavity assignment(s) out of range [1, ${toString c.pinCount}]: ${concatStringsSep ", " oob}";
   })
-  (mkAssert "conn-num-duplicate" "error" "resolve" {
+  (mkAssert "conn-cav-duplicate" "error" "resolve" {
     select = conns;
-    check = c: let dups = c.pins |> map (p: p.num) |> net.duplicates;
-      in failIf (dups != []) "duplicate pin number(s): ${concatStringsSep ", " dups}";
+    check = c: let dups = c.pins |> map (p: p.cav) |> net.duplicates;
+      in failIf (dups != []) "duplicate cavity assignment(s): ${concatStringsSep ", " dups}";
   })
 
   ############ Validate ############

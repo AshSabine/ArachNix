@@ -15,7 +15,7 @@
     # Names specified in this map's key/value not guaranteed to be children of
     # the parent connectors (`parent.pins`). Error for mismatched names.
     pin2pin = spec.mate.pin2pin;
-    num2num = spec.mate.num2num;
+    cav2cav = spec.mate.cav2cav;
   }; };
   
   ############ Resolution ################
@@ -28,7 +28,7 @@
     b = mkOption { type = types.str; };
 
     pin2pin = spec.mate.pin2pin;
-    num2num = spec.mate.num2num;
+    cav2cav = spec.mate.cav2cav;
   }; };
 in {
   ############ Declaration ###############
@@ -45,7 +45,7 @@ in {
   };
 
   config.resolved.mates = builtins.mapAttrs (id: mate: {
-    inherit (mate) a b pin2pin num2num;
+    inherit (mate) a b pin2pin cav2cav;
     inherit id;
   }) config.mates;
 }

@@ -42,7 +42,7 @@ in {
       |> builtins.zipAttrsWith (_: length);
 
     toRow = conn: r: {
-      inherit (r) name num nc;
+      inherit (r) name cav nc;
       inherit conn;
      
       supply = if r.name == null then 0

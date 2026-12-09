@@ -4,7 +4,7 @@
   inherit (lib) mkOption types;
   inherit (builtins) toString;
 
-  expand = pinCount: nums: if nums != null then nums
+  expand = pinCount: cavs: if cavs != null then cavs
     else lib.genList (i: i+1) pinCount;
 
   # Mating parity
@@ -22,23 +22,23 @@ in {
     else { status = "MISMATCH"; parity = a; };
 
   # Naturality square check; pass over A's numities.
-  slots = a: b: m: expand a.pinCount m.num2num 
-    |> lib.imap1 (numA: numB: let
-      slotA = a.byNum.${toString numA} or {};
-      slotB = b.byNum.${toString numB} or {};
+  slots = a: b: m: expand a.pinCount m.cav2cav 
+    |> lib.imap1 (cavA: cavB: let
+      slotA = a.byCav.${toString cavA} or {};
+      slotB = b.byCav.${toString cavB} or {};
 
       pinA  = slotA.name or null;
       expectedB = if pinA == null then null
         else (m.pin2pin.${pinA} or pinA);
     in {
-      inherit numA numB pinA expectedB;
-      validNum = numB >= 1 && numB <= b.pinCount;
+      inherit cavA cavB pinA expectedB;
+      validCav = cavB >= 1 && cavB <= b.pinCount;
       
       ncA  = slotA.nc or false;
       ncB  = slotB.nc or false;
 
       pinB = slotB.name or null;
-      expectedNumB = if expectedB == null then null
+      expectedCavB = if expectedB == null then null
         else (b.byPin.${expectedB} or null);
     });
 
@@ -58,15 +58,15 @@ in {
   ############### Options ################
   # Ideally, none of these are seen by the end user - pain to write manually.
   # Exists mostly to resolve logical vs mechanical placement mismatches. Pin
-  # (logical) mapping overrides position (mech.) mismatches (throws error).
+  # (logical) mapping overrides cavity (mech.) mismatches (throws error).
   pin2pin = mkOption {
     type = types.attrsOf types.str;
     default = {}; # Null entry indicates exact name:name mapping.
   };
   
-  num2num = mkOption { 
+  cav2cav = mkOption { 
     # Partial mates (like 12VHPWR) shouldn't happen, null spots -> don't care
     type = types.nullOr (types.listOf types.int); # Could be `nullOr int`
-    default = null; # Default indicates 1:1 position enumeration.
+    default = null; # Default indicates 1:1 cavity enumeration.
   };
 }

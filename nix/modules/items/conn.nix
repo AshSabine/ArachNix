@@ -10,7 +10,7 @@
   ############ Declaration ###############
   pinDeclaration = types.submodule { options = {
     name  = mkOption { type = types.nullOr types.str; default = null; };
-    num   = mkOption { type = types.nullOr types.int; default = null; };
+    cav   = mkOption { type = types.nullOr types.int; default = null; };
     nc    = mkOption { type = types.bool; default = false; };
   }; };
 
@@ -26,7 +26,7 @@
   ############ Resolution ################
   pinResolution = types.submodule { options = {
     name = mkOption { type = types.nullOr types.str; };
-    num  = mkOption { type = types.int; };
+    cav  = mkOption { type = types.int; };
     nc   = mkOption { type = types.bool; default = false; };
   }; };
   
@@ -46,7 +46,7 @@
 
     # Lookups: pin <-> cavity number
     byPin = mkOption { type = types.attrsOf types.int; };
-    byNum = mkOption { type = types.attrsOf pinResolution; };
+    byCav = mkOption { type = types.attrsOf pinResolution; };
   }; };
   
   # Resolution helper.
@@ -58,7 +58,7 @@
     
     first = lib.head leaves;
     pins = lib.imap1 (i: r: r // {
-      num = if r.num != null then r.num else i;
+      cav = if r.cav != null then r.cav else i;
     }) first.value.pins;
   in {
     inherit (first.value) bom props mateType pinCount;
@@ -67,11 +67,11 @@
 
     byPin = pins
       |> builtins.filter (r: r.name != null)
-      |> map (r: nameValuePair r.name r.num)
+      |> map (r: nameValuePair r.name r.cav)
       |> listToAttrs;
 
-    byNum = pins
-      |> map (r: nameValuePair (builtins.toString r.num) r)
+    byCav = pins
+      |> map (r: nameValuePair (builtins.toString r.cav) r)
       |> listToAttrs;
   };
 in {

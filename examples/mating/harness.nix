@@ -29,14 +29,14 @@
       pins = std.mkPins [ "VCC" "GND" "TX" "RX" ];
     };
 
-    # Bulkhead pass-through (androgynous <-> androgynous, 1:1, out-of-order num + N/C)
+    # Bulkhead pass-through (hermaphroditic, 1:1, out-of-order cav + N/C)
     bulkheadA = {
       mateType = "herm";
       pinCount = 3;
       pins = std.mkPins [
-        { name = "CAN_H"; num = 1; }
+        { name = "CAN_H"; cav = 1; }
         null # cavity 2 -> N/C
-        { name = "CAN_L"; num = 3; }
+        { name = "CAN_L"; cav = 3; }
       ];
     };
 
@@ -44,9 +44,9 @@
       mateType = "herm";
       pinCount = 3;
       pins = std.mkPins [
-        { name = "CAN_L"; num = 3; }
-        { name = "CAN_H"; num = 1; }
-        { nc = true;      num = 2; }
+        { name = "CAN_L"; cav = 3; }
+        { name = "CAN_H"; cav = 1; }
+        { nc = true;      cav = 2; }
       ];
     };
   };
@@ -57,7 +57,7 @@
     inlineDisconnect = {
       a = "ecuPlug";
       b = "sensorPlug";
-      num2num = [ 1 2 4 3 ];
+      cav2cav = [ 1 2 4 3 ];
       pin2pin = {
         TX = "RX";
         RX = "TX";

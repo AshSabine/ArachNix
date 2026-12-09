@@ -13,7 +13,7 @@
       "NO CONN A" "NO CONN B" "SELF MATE" ])
   );
 
-  explicitNums = data: data |> resolved |> rule.where (m: m.num2num != null);
+  explicitCavs = data: data |> resolved |> rule.where (m: m.cav2cav != null);
   overrides = data: data |> resolved |> rule.into "overrides" |> rule.each;
   slots     = data: data |> resolved |> rule.into "slots"     |> rule.each;
 in { config.asserts = [
@@ -31,20 +31,20 @@ in { config.asserts = [
     check  = m: failIf (m.status == "SELF MATE") "connector '${m.a}' cannot mate with itself";
   })
   
-  (mkAssert "mate-num2num-duplicates" "error" "resolve" {
-    select = explicitNums;
-    check  = m: let dups = net.duplicates m.num2num; in
-      failIf (dups != []) "duplicate target positions in num2num: ${lib.concatStringsSep ", " dups}";
+  (mkAssert "mate-cav2cav-duplicates" "error" "resolve" {
+    select = explicitCavs;
+    check  = m: let dups = net.duplicates m.cav2cav; in
+      failIf (dups != []) "duplicate target cavities in cav2cav: ${lib.concatStringsSep ", " dups}";
   })
-  (mkAssert "mate-num2num-length" "error" "resolve" {
-    select = explicitNums;
-    check  = m: require (length m.num2num == m.pinCountA)
-      "num2num length (${toString (length m.num2num)}) must match '${m.a}' pinCount (${toString m.pinCountA})";
+  (mkAssert "mate-cav2cav-length" "error" "resolve" {
+    select = explicitCavs;
+    check  = m: require (length m.cav2cav == m.pinCountA)
+      "cav2cav length (${toString (length m.cav2cav)}) must match '${m.a}' pinCount (${toString m.pinCountA})";
   })
-  (mkAssert "mate-num2num-bounds" "error" "resolve" {
-    select = data: data |> explicitNums |> rule.into "slots" |> rule.each;
-    check  = s: failIf (!s.validNum)
-      "position ${toString s.numA} maps to out-of-range position ${toString s.numB}";
+  (mkAssert "mate-cav2cav-bounds" "error" "resolve" {
+    select = data: data |> explicitCavs |> rule.into "slots" |> rule.each;
+    check  = s: failIf (!s.validCav)
+      "cavity ${toString s.cavA} maps to out-of-range cavity ${toString s.cavB}";
   })
 
   (mkAssert "mate-pin2pin-unknown-a" "error" "resolve" {
@@ -82,29 +82,29 @@ in { config.asserts = [
       "mateType is unspecified on '${m.a}' or '${m.b}'";
   })
   (mkAssert "mate-pincount-mismatch" "error" "validate" {
-    select = data: data |> resolved |> rule.where (m: m.num2num == null);
+    select = data: data |> resolved |> rule.where (m: m.cav2cav == null);
     check  = m: require (m.pinCountA == m.pinCountB)
       "1:1 mate requires equal pinCounts ('${m.a}' has ${toString m.pinCountA}, '${m.b}' has ${toString m.pinCountB})";
   })
 
   # m <= p: every physically touching pair of named pins must agree logically
   (mkAssert "mate-pin-mismatch" "error" "validate" {
-    select = data: data |> slots |> rule.where (s: s.validNum && s.pinA != null && s.pinB != null);
+    select = data: data |> slots |> rule.where (s: s.validCav && s.pinA != null && s.pinB != null);
     check  = s: failIf (s.expectedB != s.pinB)
-      "position ${toString s.numA} (${s.pinA}) mates with position ${toString s.numB} (${s.pinB}), expected '${s.expectedB}'";
+      "cavity ${toString s.cavA} (${s.pinA}) mates with cavity ${toString s.cavB} (${s.pinB}), expected '${s.expectedB}'";
   })
 
   # p <= m: pinA faces an empty slot while its expected partner sits elsewhere on B.
   (mkAssert "mate-pin-misaligned" "error" "validate" {
-    select = data: data |> slots |> rule.where (s: s.validNum && s.pinA != null && s.pinB == null);
-    check  = s: failIf (s.expectedNumB != null && s.expectedNumB != s.numB)
-      "position ${toString s.numA} (${s.pinA}) mates with empty position ${toString s.numB}, but '${s.expectedB}' is at position ${toString s.expectedNumB}";
+    select = data: data |> slots |> rule.where (s: s.validCav && s.pinA != null && s.pinB == null);
+    check  = s: failIf (s.expectedCavB != null && s.expectedCavB != s.cavB)
+      "cavity ${toString s.cavA} (${s.pinA}) mates with empty cavity ${toString s.cavB}, but '${s.expectedB}' is at cavity ${toString s.expectedCavB}";
   })
 
   # 3-state NC check: named signal driven into an intentional N/C slot
   (mkAssert "mate-pin-to-nc" "error" "validate" {
-    select = data: data |> slots |> rule.where (s: s.validNum);
+    select = data: data |> slots |> rule.where (s: s.validCav);
     check  = s: failIf ((s.pinA != null && s.ncB) || (s.pinB != null && s.ncA))
-      "named pin at position ${toString s.numA}/${toString s.numB} mates to a N/C slot";
+      "named pin at cavity ${toString s.cavA}/${toString s.cavB} mates into an N/C slot";
   })
 ]; }

@@ -38,6 +38,12 @@ in {
   options.output = mkOption { type = types.attrs; readOnly = true; };
 
   config.output = {
+    mates = mapAttrs (name: m: {
+      inherit (m) a b;
+      slots = if m.slots == null then null
+        else map (s: s.cavB) m.slots;
+    }) config.netlist.mates;
+
     connectors = mapAttrs (name: c: {
       inherit (c) name mateType bom pinCount groups;
 

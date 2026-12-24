@@ -3,5 +3,6 @@
     ./cable.nix
     ./core.nix
     ./conn.nix
+    ./mate.nix
   ];
 }

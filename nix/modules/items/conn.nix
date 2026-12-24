@@ -4,19 +4,32 @@
   config,
   ...
 }: let
-  inherit (lib) mkOption types;
+  inherit (lib) mkOption nameValuePair types;
+  inherit (builtins) listToAttrs;
 
   ############ Declaration ###############
+  pinDeclaration = types.submodule { options = {
+    name  = mkOption { type = types.nullOr types.str; default = null; };
+    cav   = mkOption { type = types.nullOr types.int; default = null; };
+    nc    = mkOption { type = types.bool; default = false; };
+  }; };
+
   connDeclaration = types.submodule { options = {
     bom      = spec.bom.option;
     props    = mkOption { type = types.attrsOf types.anything; default = {}; };
     mateType = spec.conn.mateType;
 
     pinCount = mkOption { type = types.int; }; # maximum pins for this connector
-    pins = mkOption { type = types.listOf spec.conn.request; default = []; };
+    pins = mkOption { type = types.listOf pinDeclaration; default = []; };
   }; };
 
   ############ Resolution ################
+  pinResolution = types.submodule { options = {
+    name = mkOption { type = types.nullOr types.str; };
+    cav  = mkOption { type = types.int; };
+    nc   = mkOption { type = types.bool; default = false; };
+  }; };
+  
   connResolution = types.submodule { options = {
     # Exists for enforced disambiguation during validation step
     name  = mkOption { type = types.str; };
@@ -29,7 +42,11 @@
     mateType  = spec.conn.mateType;
 
     pinCount  = mkOption { type = types.int; }; # maximum pin count
-    pins  = mkOption { type = types.listOf spec.conn.request; };
+    pins  = mkOption { type = types.listOf pinResolution; };
+
+    # Lookups: pin <-> cavity number
+    byPin = mkOption { type = types.attrsOf types.int; };
+    byCav = mkOption { type = types.attrsOf pinResolution; };
   }; };
   
   # Resolution helper.
@@ -40,11 +57,22 @@
     );
     
     first = lib.head leaves;
-    pins = first.value.pins;
+    pins = lib.imap1 (i: r: r // {
+      cav = if r.cav != null then r.cav else i;
+    }) first.value.pins;
   in {
-    inherit name paths pins;
-    inherit (first) groups;
     inherit (first.value) bom props mateType pinCount;
+    inherit (first) groups;
+    inherit name paths pins;
+
+    byPin = pins
+      |> builtins.filter (r: r.name != null)
+      |> map (r: nameValuePair r.name r.cav)
+      |> listToAttrs;
+
+    byCav = pins
+      |> map (r: nameValuePair (builtins.toString r.cav) r)
+      |> listToAttrs;
   };
 in {
   ############ Declaration ###############

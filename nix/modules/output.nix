@@ -47,10 +47,10 @@ in {
     connectors = mapAttrs (name: c: {
       inherit (c) name mateType bom pinCount groups;
 
-      pins = map (p: {
-        inherit (p) name nc supply;
+      pins = c.pins |> map (p: {
+        inherit (p) cav name nc supply;
         state = pinState p;
-      }) c.pins;
+      }) |> builtins.sort (a: b: a.cav < b.cav);
     }) config.netlist.connectors;
     
     cables = mapAttrs (id: cb: {

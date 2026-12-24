@@ -52,18 +52,21 @@
         "pinCount": 3,
         "pins": [
           {
+            "cav": 1,
             "name": "CAN_H",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 2,
             "name": null,
             "nc": true,
             "state": "nc",
             "supply": 0
           },
           {
+            "cav": 3,
             "name": "CAN_L",
             "nc": false,
             "state": "satisfied",
@@ -79,22 +82,25 @@
         "pinCount": 3,
         "pins": [
           {
-            "name": "CAN_L",
-            "nc": false,
-            "state": "satisfied",
-            "supply": 1
-          },
-          {
+            "cav": 1,
             "name": "CAN_H",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 2,
             "name": null,
             "nc": true,
             "state": "nc",
             "supply": 0
+          },
+          {
+            "cav": 3,
+            "name": "CAN_L",
+            "nc": false,
+            "state": "satisfied",
+            "supply": 1
           }
         ]
       },
@@ -108,24 +114,28 @@
         "pinCount": 4,
         "pins": [
           {
+            "cav": 1,
             "name": "VCC",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 2,
             "name": "GND",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 3,
             "name": "TX",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 4,
             "name": "RX",
             "nc": false,
             "state": "satisfied",
@@ -141,24 +151,28 @@
         "pinCount": 4,
         "pins": [
           {
+            "cav": 1,
             "name": "VCC",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 2,
             "name": "GND",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 3,
             "name": "TX",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 4,
             "name": "RX",
             "nc": false,
             "state": "satisfied",
@@ -174,24 +188,28 @@
         "pinCount": 4,
         "pins": [
           {
+            "cav": 1,
             "name": "VCC",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 2,
             "name": "GND",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 3,
             "name": "TX",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 4,
             "name": "RX",
             "nc": false,
             "state": "satisfied",
@@ -209,24 +227,28 @@
         "pinCount": 4,
         "pins": [
           {
+            "cav": 1,
             "name": "VCC",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 2,
             "name": "GND",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 3,
             "name": "TX",
             "nc": false,
             "state": "satisfied",
             "supply": 1
           },
           {
+            "cav": 4,
             "name": "RX",
             "nc": false,
             "state": "satisfied",

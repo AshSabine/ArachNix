@@ -57,7 +57,7 @@
     inlineDisconnect = {
       a = "ecuPlug";
       b = "sensorPlug";
-      cav2cav = [ 1 2 4 3 ];
+      cav2cav = [ 1 2 3 4 ];
       pin2pin = {
         TX = "RX";
         RX = "TX";

@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from arachnix import cli, ir
-from arachnix.viz import layout, viz
+from arachnix import cli, ir, viz
+from arachnix.viz import layout
 
 FIXTURE = Path(os.environ.get("ARACHNIX_SIMPLE_EVAL", Path(__file__).parent / "fixtures" / "eval.json"))
 

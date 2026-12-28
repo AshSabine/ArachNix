@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Sequence
 
+__all__ = ["order"]
 
 def order(adj: dict[str, set[str]], pinned: Sequence[str] = ()) -> list[str]:
     """Default: the best-connected connector is the hub and goes leftmost, the

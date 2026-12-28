@@ -1,6 +1,6 @@
-"""`arachnix-tools viz`: draw a harness with WireViz.
+""" Build the WireViz/GraphViz spec for a harness.
 
-    classify cores -> layout.order -> orient wires -> pack cable boxes -> emit -> wireviz
+    classify cores -> layout.order -> orient wires -> pack cable boxes -> emit
 
 Everything up to `emit` is plain data in, plain data out, so it is testable
 without rendering anything. Only `render` touches the outside world.
@@ -8,69 +8,28 @@ without rendering anything. Only `render` touches the outside world.
 
 from __future__ import annotations
 
-import argparse
-
-import sys
-import shutil
-import subprocess
-import tempfile
-
 import html
-import json
 import math
-import re
 
 from collections.abc import Sequence
-from pathlib import Path
 from typing import Any, NamedTuple
 
 from arachnix import ir
-from arachnix.viz import layout
+from . import layout
+from .names import Names
+
+__all__ = ["build_spec"]
 
 Terminal = tuple[str, int]  # (node id: a connector or splice, 1-based pin)
-
-
 class Wire(NamedTuple):
     core: str
     left: Terminal
     right: Terminal | None  # None: open-ended
 
-
 def esc(text: str) -> str:
     # WireViz does not escape text: a raw `&` or `<` in a label is a Graphviz
     # syntax error. Escaping once is right; there is no double-escaping.
     return html.escape(text, quote=False)
-
-# Names. `.` and `:` are Graphviz port syntax (the original `syntax error near
-# ':'`); `<`, `>` and `&` end up inside HTML labels. Everything else I tried
-# (hyphens, spaces, unicode) renders fine.
-_BAD = re.compile(r"[.:<>&]")
-
-class Names:
-    """Real ids (connectors, cables) are checked and kept as the user wrote them;
-    derived ids (splices, extra cable boxes) are made unique against all of them."""
-
-    def __init__(self, h: ir.Harness) -> None:
-        self.used: set[str] = set()
-        for what, ids in (("connector", h.connectors), ("cable", h.cables)):
-            for raw in ids:
-                if bad := sorted(set(_BAD.findall(raw))):
-                    raise ValueError(
-                        f"{what} {raw!r} contains {' '.join(bad)}, which can't appear in a "
-                        "diagram node name; rename it in the harness"
-                    )
-                if raw in self.used:  # WireViz can't tell a connector from a cable of that name
-                    raise ValueError(f"{what} {raw!r} clashes with another diagram node name")
-                self.used.add(raw)
-
-    def derive(self, base: str) -> str:
-        stem = _BAD.sub("_", base)
-        name, n = stem, 1
-        while name in self.used:
-            n += 1
-            name = f"{stem}_{n}"
-        self.used.add(name)
-        return name
 
 #    ████████╗ ██████╗ ██████╗  ██████╗ 
 #    ╚══██╔══╝██╔═══██╗██╔══██╗██╔═══██╗
@@ -89,12 +48,21 @@ def lower(
         for cid in cab["cores"]:
             core = h.cores[cid]
             ends = ir.valid(core)
-            terms = [(e["conn"], h.pin_no[e["conn"], e["pin"]]) for e in ends]
+
             root = core.get("root")
+            terms = [(
+                e["conn"],
+                h.pin_no[e["conn"],
+                e["pin"]]
+            ) for e in ends]
+
+            #isRoot = lambda e: (e["conn", e["pin"]) == (root["conn"], root["pin"]) 
             idx = next(
-                (i for i, e in enumerate(ends) if root and (e["conn"], e["pin"]) == (root["conn"], root["pin"])),
+                (i for i, e in enumerate(ends) 
+                 if root and (e["conn"], e["pin"]) == (root["conn"], root["pin"])),
                 0,
             )
+
             stars.append((cid, terms, idx))
 
     # Connectors that share a core are neighbours (a splice links root to branches).
@@ -243,59 +211,3 @@ def build_spec(h: ir.Harness, order: Sequence[str] = ()) -> dict[str, Any]:
     touched = {t[0] for w in wires for t in (w.left, w.right) if t}
     connections.extend([cid] for cid in h.connectors if cid not in touched)
     return {"connectors": connectors, "cables": cables, "connections": connections}
-
-#     ██████╗██╗     ██╗
-#    ██╔════╝██║     ██║
-#    ██║     ██║     ██║
-#    ██║     ██║     ██║
-#    ╚██████╗███████╗██║
-#     ╚═════╝╚══════╝╚═╝
-
-def render(spec: dict[str, Any], out_dir: Path, name: str = "harness") -> int:
-    """Run the external `wireviz` executable on a spec; returns its exit code."""
-    exe = shutil.which("wireviz")
-    if exe is None:
-        raise RuntimeError("`wireviz` executable not found on PATH")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="arachnix-viz-") as tmp:
-        path = Path(tmp) / f"{name}.yml"  # JSON is valid YAML
-        path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
-        cmd = [exe, str(path), "--output-dir", str(out_dir), "--output-name", name]
-        return subprocess.run(cmd, check=False).returncode
-
-
-def register(subparsers: argparse._SubParsersAction) -> None:
-    p = subparsers.add_parser("viz", help="render ArachNix IR with WireViz")
-    p.add_argument("eval", nargs="?", default="-", help="eval.json path (or '-' for stdin)")
-    p.add_argument("-o", "--output-dir", default=".", help="output directory (default: current dir)")
-    p.add_argument("-n", "--name", default="harness", help="output filename stem (default: harness)")
-    p.add_argument(
-        "--order", type=lambda s: [x for x in s.split(",") if x], default=[], metavar="ID,ID,...",
-        help="connectors to place leftmost, in this order (the rest are placed automatically)",
-    )
-    p.add_argument("--json", action="store_true", help="print the WireViz spec to stdout instead of rendering")
-    p.set_defaults(func=run)
-
-
-def run(h: ir.Harness, args: argparse.Namespace) -> int:
-    try:
-        spec = build_spec(h, args.order)
-    except ValueError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
-
-    # A core with no valid endpoint has no box to carry its diagnostics, so say so here.
-    for cid, core in h.cores.items():
-        if not ir.valid(core):
-            print(f"note: core {cid} has no valid endpoint and is not drawn", file=sys.stderr)
-            for d in h.diagnostics(f"cores.{cid}"):
-                print(f"  [{d['severity'].upper()}] {d['msg']}", file=sys.stderr)
-
-    if args.json:
-        sys.stdout.write(json.dumps(spec, indent=2) + "\n")
-        return 0
-    try:
-        return render(spec, Path(args.output_dir), name=args.name)
-    except RuntimeError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 127

@@ -54,4 +54,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   };
+
+  nixConfig = {
+    extra-substituters = [ "https://arachnix.cachix.org" ];
+    extra-trusted-public-keys = [ "arachnix.cachix.org-1:kRZMh4Zle1oOII8r6cHhc+dyyF4u/zUR8LpAntxxuy8=" ];
+  };
 }

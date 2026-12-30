@@ -37,7 +37,7 @@ Add ArachNix as a flake input and expose its package in your shell or system con
 ```nix
 {
   inputs.arachnix.url = "github:AshSabine/ArachNix";
-  # The following is just a suggestion, although helps ensure stability.
+  # The following helps ensure stability & preserves binary cache hits.
   inputs.nixpkgs.follows = "arachnix/nixpkgs";
 
   outputs = { self, arachnix, nixpkgs, ... }: {
@@ -53,6 +53,13 @@ Add ArachNix as a flake input and expose its package in your shell or system con
 
 Update it later with `nix flake update arachnix`.
 
+### Caching
+The command `nix develop` builds and caches individual tools (hereafter 'a derivation'), or retrieves a derivation if already cached to the Nix store. `arachnix` provides cached binaries via [Cachix](https://arachnix.cachix.org). To avoid building `arachnix` and its dependencies from source, enable fetching cached binaries:
+```sh
+# Linux / WSL (use `sudo` when not working in Nix's trusted-users)
+nix run nixpkgs#cachix -- use arachnix
+```
+
 ## Starting a project
 With Nix installed, the easiest start is the starter template:
 
@@ -64,7 +71,7 @@ git init && git add -A
 nix develop
 ```
 
-The command `nix develop` builds and caches individual tools (hereafter 'a derivation'), or retrieves a derivation if already cached to the Nix store. Initial developments of the flake will take awhile as the Nix package manager builds and formats the tools, but future derivations will be near-instantaneous. Inside the shell provided by the `arachnix` flake, use the `arachnix` command: 
+Inside the shell provided by the `arachnix` flake, use the `arachnix` command: 
 ```sh
 arachnix help                           # print usage information
 arachnix eval harness.nix -o eval.json  # evaluate and save as JSON
@@ -77,16 +84,15 @@ Every command also accepts a saved `eval.json` in place of `harness.nix`. Saved 
 Nix only sees files that git tracks. If Nix can't find a file you've just created, run
 `git add <file>`.
 
-To pick up a newer ArachNix later, run `nix flake update arachnix`. 
-# Troubleshooting
+## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
 | `nix: command not found` after installing | Open a new terminal. |
 | `cannot connect to socket`, or other daemon errors | systemd isn't running. Check the systemd section above and run `wsl --shutdown`. |
 | `experimental Nix feature 'nix-command' is disabled` | Nix was installed some other way. Add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`. |
-| `unknown experimental feature 'pipe-operator'` | Nix spells the feature `pipe-operators`. Lix, an alternate distribution of Nix, uses the singular. This warning may safely be ignored.. |
-| `Git tree ... is dirty` | Nix assumes `git` is being used to manage your project (and this project is built to be managed via `git`). This warning may safely be ignored, but usually indicates you're doing something wrong. Ensure your repository is tracked by `git`. |
+| `unknown experimental feature 'pipe-operator'` | Nix spells the feature `pipe-operators`. Lix, an alternate distribution of Nix, uses the singular. This warning may safely be ignored. |
+| `Git tree ... is dirty` | You have uncommitted changes in git; may be safely ignored while editing. |
 | Nix can't see a file you just created | `git add` it. |
 | Everything is very slow | Move the project out of `/mnt/c/` into your home folder. |
 | `arachnix: command not found` | You're outside the project's `nix develop` shell, or the flake's `devShells` doesn't list `arachnix`. |
